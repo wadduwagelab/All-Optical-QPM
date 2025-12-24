@@ -66,9 +66,9 @@ def train_and_log(cfg):
 
     for epoch in range(cfg['epochs']):
         # Train loop:
-        loss_train, ssim11rd_train,l1_train,_ ,_               = loop(model, train_loader, criterion, opt, device, type_='train', model_type=model_type, testing= testing, cfg = cfg)
+        loss_train, ssim11rd_train, l1_train, psnr_train, _, _ = loop(model, train_loader, criterion, opt, device, type_='train', model_type=model_type, testing= testing, cfg = cfg)
         # Validation loop:
-        loss_val, ssim11rd_val, l1_val, gt_img_val, pred_img_val = loop(model, val_loader, criterion, opt, device, type_= 'val', model_type=model_type, testing= testing, cfg = cfg)
+        loss_val, ssim11rd_val, l1_val, psnr_val, gt_img_val, pred_img_val = loop(model, val_loader, criterion, opt, device, type_= 'val', model_type=model_type, testing= testing, cfg = cfg)
         
         losses_train.append(loss_train)
         losses_val.append(loss_val)
@@ -79,7 +79,7 @@ def train_and_log(cfg):
             plt.savefig(f'../results/{exp_name}/losses_latest.png')
             plt.show()
 
-        caption = f"epoch{epoch+1}(val)@@loss_BerHu({np.round(loss_val, decimals= 5)})@ssim11({np.round(ssim11rd_val, decimals= 5)})@l1({np.round(l1_val, decimals= 5)})"     
+        caption = f"epoch{epoch+1}(val)@@loss_BerHu({np.round(loss_val, decimals= 5)})@ssim11({np.round(ssim11rd_val, decimals= 5)})@l1({np.round(l1_val, decimals= 5)})@psnr({np.round(psnr_val, decimals= 5)})"     
         
         if (cfg['model'] == 'fourier_model'):
             images, fig = plot_phase_amp_weights_fourier(model, pred_img_val.detach().cpu(), gt_img_val.detach().cpu(), caption= caption, cfg = cfg, log_wandb=True, return_fig = True)  # To plot the phase, amplitudes of ground truth image and predicted image and the weights of the model
@@ -103,10 +103,12 @@ def train_and_log(cfg):
             wandb.log({"Training Loss": loss_train,
                 "Training SSIM11_RD": ssim11rd_train,
                 "Training L1":l1_train,
+                "Training PSNR": psnr_train,
 
                 "Validation Loss": loss_val,
                 "Validation SSIM11_RD": ssim11rd_val,
                 "Validation L1":l1_val,
+                "Validation PSNR": psnr_val,
 
                 "Validation Examples": images,
                 "Validation Examples Clipped": images_clipped,

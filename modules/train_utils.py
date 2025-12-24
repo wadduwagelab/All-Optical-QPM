@@ -29,6 +29,10 @@ def loop(model, loader, criterion, opt, device, type_= 'train', model_type='four
     losses_t= []
     ssim11rd_t = []
     l1_t= []
+    psnr_t = []
+    
+    ground_truth = None
+    pred_out = None
 
     img_size   = cfg['img_size']
     shrinkFactor = cfg['shrink_factor'] if 'shrink_factor' in cfg.keys() else 1
@@ -114,6 +118,9 @@ def loop(model, loader, criterion, opt, device, type_= 'train', model_type='four
         losses_t.append(loss.item())    
         ssim11rd_t.append(ssim_pytorch(pred_out, (gt_angle), k= 11, range_independent = False))
         l1_t.append(L1_distance(pred_out, gt_angle))
+        
+        # Calculate PSNR (scaling [0, 1] to [0, 255] for standard PSNR)
+        psnr_t.append(calculate_psnr(pred_out.detach().cpu().numpy() * 255., gt_angle.detach().cpu().numpy() * 255., crop_border=0))
 
 
-    return np.mean(losses_t), np.mean(ssim11rd_t), np.mean(l1_t), ground_truth, pred_out
+    return np.mean(losses_t), np.mean(ssim11rd_t), np.mean(l1_t), np.mean(psnr_t), ground_truth, pred_out

@@ -27,7 +27,7 @@ def get_mnist_dataloaders(img_size, train_batch_size ,torch_seed=10, task_type= 
     
     torch.manual_seed(torch_seed)
     
-    data_dir= '/n/holyscratch01/wadduwage_lab/fypteam_22/datasets/mnist'
+    data_dir= '/home/ruh/research/wadduwagelab/All-Optical-QPM/datasets/mnist'
 
     train_data = datasets.MNIST(root=data_dir, train=True, download=True)
     test_data = datasets.MNIST(root=data_dir, train=False, download=True)
@@ -56,8 +56,7 @@ def get_qpm_np_dataloaders(img_size, train_batch_size ,torch_seed=10, data_dir= 
             val_loader   : Data loader for validation
     '''
 
-    data_dir= '/content/datasets/hela/'
-    #data_dir= '/n/holyscratch01/wadduwage_lab/fypteam_22/datasets/qpm_np_v3_RemovedInverted'
+    data_dir= '/home/ruh/research/wadduwagelab/All-Optical-QPM/datasets/hela/'
     torch.manual_seed(torch_seed)
 
     my_transform= transforms.Compose([transforms.ToTensor(), transforms.Resize((int(img_size//shrinkFactor), int(img_size//shrinkFactor)),antialias=None), transforms.CenterCrop((img_size, img_size))])
@@ -87,8 +86,7 @@ def get_bacteria_dataloaders(img_size, train_batch_size ,torch_seed=10, data_dir
             val_loader   : Data loader for validation
     '''
     
-    data_dir= '/content/datasets/bacteria/'
-    #data_dir= '/n/holyscratch01/wadduwage_lab/D2NN_QPM_classification/datasets/bacteria_np'
+    data_dir= '/home/ruh/research/wadduwagelab/All-Optical-QPM/datasets/bacteria/'
     
     torch.manual_seed(torch_seed)
     # transforms.ToPILImage(), 
